@@ -496,16 +496,16 @@
    "img": "images/i1796437645060.jpg"
   },
   {
-   "id": "i1796437680501",
-   "cat": "c1794787416091",
-   "desc": "Black chiffon halter mini dress, plunging V-neckline, triangular gathered bust, thin neck ties, dramatic waist cutouts, narrow central fabric panel connecting the bodice and skirt, flowing layered skirt with an asymmetrical handkerchief hem and elongated pointed sides. Silver serpentine arm cuff, black crystal drop earrings, delicate silver body chains accentuating the exposed waist, onyx cocktail rings, black satin clutch with a sculptural silver clasp, silver crescent-moon hairpins and delicate black crystal hair chains.",
-   "img": "images/i1796437680501.jpg"
-  },
-  {
    "id": "i1796437728598",
    "cat": "c1794787416091",
    "desc": "Fitted ivory sleeveless turtleneck crop top, oversized cream button-up shacket with silver snap fastenings, high-waisted olive-grey plaid pleated mini skirt, asymmetrical wrap panel, double black leather buckle straps, draped silver waist chains. Leopard-print faux-fur shoulder bag with a miniature plush bear charm, layered silver necklaces with cross and butterfly pendants, chunky silver hoop earrings, silver stacking rings, ivory ribbed knee-high socks, tortoiseshell hair clips and a thin black velvet hair ribbon.",
    "img": "images/i1796437728598.jpg"
+  },
+  {
+   "id": "i1796437751645",
+   "cat": "c1794787416091",
+   "desc": "Orange-and-white gingham two-piece set, fitted twist-front crop top, sweetheart neckline with multicolored miniature floral trim, thin beaded shoulder straps, delicate ruffled underbust hem. High-waisted pleated mini skirt with a ruffled waistband and matching ribbon ties. Sheer cream floral chiffon cardigan with loose balloon sleeves. Yellow-orange gingham shoulder tote with tiny red heart prints. Layered colorful beaded necklaces with whimsical ceramic charms, cherry-shaped earrings, translucent orange resin rings, multicolored beaded bracelets, miniature daisy hair clips and orange gingham hair ribbons.",
+   "img": "images/i1796437751645.jpg"
   }
  ],
  "looks": [
@@ -522,6 +522,8 @@
  ],
  "_sync": {
   "version": 4,
-  "deleted": {}
+  "deleted": {
+   "items:i1796437680501": 1796437760152
+  }
  }
 }
