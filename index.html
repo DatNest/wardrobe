@@ -261,6 +261,31 @@ header h1{font-size:25px}header .ic{width:32px;height:32px}.at-home-line{margin-
 @media(max-width:680px){.at-home-line{gap:5px;margin:6px 0 11px}.at-home-tabs button{font-size:clamp(14px,4vw,20px);padding:9px 2px 11px}.at-folder-current{max-width:65px}.at-folder-trigger{height:30px;padding:3px 6px}.at-folder-trigger svg{width:21px;height:20px}}
 @media(max-width:360px){.at-home-tabs button{font-size:12px;overflow-wrap:anywhere}.at-folder-current{display:none}}
 </style>
+<style>
+/* Atelier v9.3 — card compass and compact emoji tags */
+.ch .cv,.t .p{position:relative}
+.at-compass{position:absolute;bottom:7px;right:7px;z-index:2;width:31px;height:31px;border-radius:50%;padding:0!important;background:var(--card);color:var(--ac);box-shadow:0 2px 8px #0002;border:1px solid var(--bd);display:grid;place-items:center}
+.at-compass svg{width:20px;height:20px}.at-compass:hover,.at-compass:focus-visible{background:var(--ac);color:var(--on)}
+.at-tags{display:flex;flex-wrap:wrap;gap:4px;padding-top:5px;align-items:center;min-height:23px}
+.at-tags .at-tag-chip,.at-tag-picker .at-tag-chip{font-size:10px;line-height:1.3;padding:3px 6px;border-radius:7px;white-space:normal;overflow-wrap:anywhere;max-width:100%;font-weight:600;gap:0;box-shadow:none}
+.at-tags .at-tag-add{height:19px;min-width:19px;padding:0 5px;background:transparent;color:var(--mut);border:1px dashed var(--bd);border-radius:6px;line-height:1;font-size:12px}
+.at-no-tags{font-size:10px;color:var(--mut)}
+.at-place-preview{display:flex;align-items:center;gap:10px;margin:12px 0;padding:8px;background:var(--bg);border-radius:12px}
+.at-place-preview img{width:53px;height:68px;object-fit:cover;border-radius:7px}
+.at-place-preview>div{display:flex;flex-direction:column;gap:4px}
+.at-place-preview small,.at-place-section small{font-size:11px;color:var(--mut);font-weight:400}
+.at-field{display:block;color:var(--mut);font-size:12px;margin:12px 0 5px}
+.at-field select,.at-field input{display:block;width:100%;margin-top:5px}
+.at-place-section{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px;font-weight:700}
+.at-book-choices{max-height:28vh;overflow-y:auto;display:grid;gap:4px;margin:8px 0}
+.at-book-choice{display:flex;align-items:center;gap:8px;padding:7px;background:var(--bg);border-radius:8px;font-size:12px}
+.at-book-choice input{width:auto;margin:0;accent-color:var(--ac)}
+.at-tag-picker{display:flex;flex-wrap:wrap;gap:6px;max-height:35vh;overflow-y:auto;padding:5px 1px}
+.at-tag-picker .at-tag-chip{background:var(--tag-bg);color:#393039;font-size:12px;padding:6px 9px;border:1px solid transparent;opacity:.65}
+.at-tag-picker .at-tag-chip[aria-pressed=true]{opacity:1;border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.at-tag-picker .at-tag-chip[aria-pressed=true]:after{content:' ✓'}
+@media(max-width:600px){.at-compass{width:27px;height:27px;bottom:5px;right:5px}.at-compass svg{width:17px;height:17px}.at-tags .at-tag-chip{font-size:9px;padding:3px 5px}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1340,6 +1365,9 @@ const atChar=()=>S.chars.find(c=>c.id===charId);
 const atAllTags=()=>[...new Set(S.items.flatMap(atItemTags))].sort((a,b)=>a.localeCompare(b,'ru'));
 const atBooks=()=>Array.isArray(atChar()?.books)?atChar().books:[];
 const atItemTags=i=>Array.isArray(i.tags)?i.tags.filter(t=>typeof t==='string'):[];
+const AT_DEFAULT_TAGS=['Повседневность','Готика','Спорт','Сказочное','Бохо','Романтика','Официальное','Домашнее','Праздничное','Альтернативное','Винтаж','Летнее','Зимнее','Осеннее','Весеннее'];
+const AT_TAG_EMOJI=[[/гот|goth|dark/i,'🦇'],[/повсед|casual|everyday/i,'☕'],[/спорт|sport|athlet/i,'👟'],[/сказ|фент|фэнт|fantas|fairy/i,'🪄'],[/бохо|boho/i,'🌿'],[/роман|romantic/i,'🎀'],[/офиц|делов|formal|business/i,'🕴️'],[/домаш|home|lounge/i,'🧸'],[/празд|вечер|party|evening/i,'🥂'],[/альтер|alt|punk/i,'⛓️'],[/винтаж|retro|vintage/i,'📻'],[/летн|лето|summer/i,'🌻'],[/зим|winter/i,'❄️'],[/осен|autumn|fall/i,'🍂'],[/весен|spring/i,'🌷'],[/лес|forest/i,'🍃'],[/боев|combat/i,'⚔️'],[/пляж|beach/i,'🐚'],[/сон|sleep/i,'🌙'],[/работ|work/i,'💼']];
+function atTagLabel(t){if(/^\s*\p{Extended_Pictographic}/u.test(t))return t;return (AT_TAG_EMOJI.find(([r])=>r.test(t))?.[1]||'✦')+' '+t}
 const atTagColor=t=>AT_COLORS[Array.from(t).reduce((a,c)=>a+c.codePointAt(0),0)%AT_COLORS.length];
 const atAttr=s=>esc(s).replace(/'/g,'&#39;');
 const atButton=(t,fn,on=false,cls='ghost')=>'<button class="'+cls+'" aria-pressed="'+on+'" onclick="'+fn+'">'+esc(t)+'</button>';
@@ -1359,6 +1387,7 @@ function atRenderHome(m){
   const entries=[...groups];
   m.innerHTML='<div class="at-home-line">'+filters+'<div class="at-icon-row">'+atIcon('Распределить по разделам','atSortPeople()',ICON('move'),true)+'</div></div>'+
     (entries.length?entries.map(([k,cs],idx)=>'<section class="at-group">'+(k?'<h2>'+esc(k)+'</h2>':'')+'<div class="cgr">'+(idx===0?add:'')+cs.map(charTile).join('')+'</div></section>').join(''):'<div class="cgr">'+add+'</div><div class="empty">Пока пусто.</div>');
+  atDecoratePeople(m);
 }
 
 function atSortPeople(){if(!can())return;const records=S.chars.filter(c=>(c.kind||'character')===atKind);atModal(atKind==='persona'?'Распределение персон':'Распределение персонажей','<div class="at-dialog-list at-sort-list">'+records.map((c,i)=>'<div class="at-sort-entry">'+(c.img?'<img loading="lazy" src="'+atAttr(c.img)+'" alt="">':'')+'<div><b>'+esc(c.name)+'</b><select id="at-kind-'+i+'" onchange="atSortOptions('+i+')"><option value="character">Персонаж</option><option value="persona" '+(c.kind==='persona'?'selected':'')+'>Персона</option></select><select id="at-group-'+i+'">'+atOptions(c.kind||'character',c.group)+'</select><input id="at-col-'+i+'" placeholder="'+(c.kind==='persona'?'Коллекция / AU':'Фандом / жанр / автор')+'" value="'+atAttr(c.collection||'')+'"></div></div>').join('')+'</div>',()=>{records.forEach((c,i)=>{c.kind=$('at-kind-'+i).value;c.group=$('at-group-'+i).value;c.collection=$('at-col-'+i).value.trim()});commit();render()})}
@@ -1367,7 +1396,45 @@ function atSortOptions(i){const kind=$('at-kind-'+i).value;$('at-group-'+i).inne
 
 function atVisible(i){return match(i)&&(!atFolder||i.cat===atFolder)&&[...atTags].every(t=>atItemTags(i).includes(t))&&(atTab!=='books'||!atBook||atBooks().find(b=>b.id===atBook)?.items?.includes(i.id))}
 function atToggleTag(t){atTags.has(t)?atTags.delete(t):atTags.add(t);render()}
-function atDecorate(m){for(const node of m.querySelectorAll('.t')){const old=node.querySelector(':scope > span');if(old)old.remove();const raw=node.getAttribute('onclick')||'',id=raw.match(/(?:pick|openItem)\('([^']+)'/)?.[1],i=S.items.find(x=>x.id===id);if(!i)continue;const div=document.createElement('div');div.className='at-tags';for(const t of atItemTags(i)){const b=document.createElement('button');b.textContent=t;b.style.background=atTagColor(t);b.style.color='#393039';b.onclick=e=>{e.stopPropagation();if(V!=='shelf'){V='shelf';atFolder='';atTab='wardrobe'}atToggleTag(t)};div.append(b)}node.append(div)}}
+function atDecorate(m){
+  const index=new Map(S.items.map(i=>[i.id,i]));
+  for(const node of m.querySelectorAll('.t')){
+    node.querySelector(':scope > span')?.remove();
+    const id=(node.getAttribute('onclick')||'').match(/(?:pick|openItem)\('([^']+)'/)?.[1],i=index.get(id);if(!i)continue;
+    const div=document.createElement('div');div.className='at-tags';
+    for(const t of atItemTags(i)){
+      const b=document.createElement('button');b.type='button';b.className='at-tag-chip';b.textContent=atTagLabel(t);b.title=t;b.style.background=atTagColor(t);b.style.color='#393039';
+      b.onclick=e=>{e.stopPropagation();if(selOn)return;if(V!=='shelf'||atTab==='books'){V='shelf';atFolder='';atTab='wardrobe';atBook=''}atToggleTag(t)};div.append(b)
+    }
+    if(can()&&!selOn){const b=document.createElement('button');b.type='button';b.className='at-tag-add ed';b.title='Изменить теги';b.setAttribute('aria-label','Изменить теги');b.textContent='+';b.onclick=e=>{e.stopPropagation();atEditTags(i.id)};div.append(b);
+      const p=node.querySelector('.p');if(p)p.append(atCompass('Распределить наряд',()=>atPlaceOutfit(i.id)))
+    }
+    if(!div.childElementCount){const empty=document.createElement('small');empty.className='at-no-tags';empty.textContent='Без тегов';div.append(empty)}
+    node.append(div)
+  }
+}
+function atCompass(label,action){const b=document.createElement('button');b.type='button';b.className='at-compass ed';b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.1 5.5-5.5 2.1 2.1-5.5z"/><path d="m12 3 0 1.5m9 7.5h-1.5M12 21v-1.5M3 12h1.5"/></svg>';b.onclick=e=>{e.stopPropagation();action()};return b}
+function atDecoratePeople(m){if(!can())return;const index=new Map(S.chars.map(c=>[c.id,c]));for(const node of m.querySelectorAll('.ch')){const id=(node.getAttribute('onclick')||'').match(/enterChar\('([^']+)'\)/)?.[1];if(index.has(id))node.querySelector('.cv')?.append(atCompass('Распределить персонажа',()=>atPlacePerson(id)))}}
+function atPlacePerson(id){if(!can())return;const c=S.chars.find(x=>x.id===id);if(!c)return;
+  atModal('Расположение · '+c.name,'<div class="at-place-preview">'+(c.img?'<img src="'+atAttr(c.img)+'" alt="">':'')+'<div><b>'+esc(c.name)+'</b><small>Выбери раздел и коллекцию</small></div></div><label class="at-field">Раздел<select id="at-place-kind" onchange="atPlaceKindChanged()"><option value="character">Персонажи</option><option value="persona" '+(c.kind==='persona'?'selected':'')+'>Персоны</option></select></label><label class="at-field">Категория<select id="at-place-group" onchange="atPlaceCollectionOptions()">'+atOptions(c.kind||'character',c.group)+'</select></label><label class="at-field">Фандом / жанр / автор / AU<input id="at-place-collection" list="at-place-collections" placeholder="Выбрать или создать" value="'+atAttr(c.collection||'')+'"><datalist id="at-place-collections"></datalist></label>',()=>{const current=S.chars.find(x=>x.id===id);if(!current)return false;current.kind=$('at-place-kind').value;current.group=$('at-place-group').value;current.collection=$('at-place-collection').value.trim();commit();render();toast('Расположение сохранено')});atPlaceCollectionOptions()
+}
+function atPlaceKindChanged(){$('at-place-group').innerHTML=atOptions($('at-place-kind').value,'all');$('at-place-collection').value='';atPlaceCollectionOptions()}
+function atPlaceCollectionOptions(){const k=$('at-place-kind').value,g=$('at-place-group').value;$('at-place-collections').innerHTML=[...new Set(S.chars.filter(c=>(c.kind||'character')===k&&(g==='all'||c.group===g)).map(c=>c.collection).filter(Boolean))].map(x=>'<option value="'+atAttr(x)+'"></option>').join('')}
+function atPlaceOutfit(id){if(!can())return;const i=S.items.find(x=>x.id===id),owner=S.cats.find(c=>c.id===i?.cat)?.char,c=S.chars.find(c=>c.id===owner);if(!i||!c)return;const folders=catsOf(owner),books=Array.isArray(c.books)?c.books:[];
+  atModal('Расположение наряда','<div class="at-place-preview"><img src="'+atAttr(i.img)+'" alt=""><div><b>'+esc(c.name)+'</b><small>Наряд останется в общем гардеробе</small></div></div><label class="at-field">📁 Папка<select id="at-place-folder"><option value="" '+(folders.find(f=>f.id===i.cat)?.atUnfiled?'selected':'')+'>Без папки</option>'+folders.filter(f=>!f.atUnfiled).map(f=>'<option value="'+atAttr(f.id)+'" '+(f.id===i.cat?'selected':'')+'>'+esc(f.name)+'</option>').join('')+'<option value="@new">＋ Новая папка</option></select></label><input id="at-place-new-folder" placeholder="Название новой папки" hidden><div class="at-place-section">📖 Лукбуки <small>Можно несколько</small></div><div class="at-book-choices">'+(books.length?books.map(b=>'<label class="at-book-choice"><input type="checkbox" class="at-place-book" value="'+atAttr(b.id)+'" '+(b.items?.includes(id)?'checked':'')+'><span>'+esc(b.name)+'</span></label>').join(''):'<p class="note">У персонажа пока нет лукбуков.</p>')+'</div><input id="at-place-new-book" placeholder="＋ Название нового лукбука (необязательно)">',()=>{
+    const rec=S.items.find(x=>x.id===id),ch=S.chars.find(x=>x.id===owner);if(!rec||!ch||!catsOf(owner).some(f=>f.id===rec.cat))return false;
+    let target=$('at-place-folder').value;const newFolder=$('at-place-new-folder').value.trim(),newBook=$('at-place-new-book').value.trim();
+    if(target==='@new'&&!newFolder){toast('Введи название папки');return false}
+    if(target&&target!=='@new'&&!catsOf(owner).some(f=>f.id===target)){toast('Папка не найдена');return false}
+    if(target==='@new'){target='c'+Date.now();S.cats.push({id:target,char:owner,name:newFolder})}
+    if(!target){let f=catsOf(owner).find(f=>f.atUnfiled);if(!f){f={id:'c_unfiled_'+owner,char:owner,name:'Без папки',atUnfiled:true};S.cats.push(f)}target=f.id}
+    rec.cat=target;const chosen=new Set([...document.querySelectorAll('.at-place-book:checked')].map(e=>e.value));
+    if(Array.isArray(ch.books))ch.books=ch.books.map(b=>{const ids=Array.isArray(b.items)?b.items:[];return {...b,items:chosen.has(b.id)?[...new Set([...ids,id])]:ids.filter(x=>x!==id)}});
+    if(newBook)ch.books=[...(ch.books||[]),{id:'book_'+Date.now(),name:newBook,subtitle:'',color:'#e6d9df',cover:id,items:[id]}];
+    commit();render();toast('Расположение сохранено')
+  });$('at-place-folder').onchange=()=>{$('at-place-new-folder').hidden=$('at-place-folder').value!=='@new'}
+}
+
 function atFolderIcon(){return '<svg viewBox="0 0 42 32" aria-hidden="true"><path d="M2 28V5h14l4 4h20v19z"/><path d="M2 28l4-16h34l-4 16z"/></svg>'}
 function atFolderArt(its){return '<span class="at-folder-art"><span class="at-folder-back"></span>'+its.slice(0,3).map((i,n)=>'<img class="at-folder-photo at-photo-'+n+'" loading="lazy" src="'+atAttr(i.img)+'" alt="">').join('')+'<span class="at-folder-front"></span><span class="at-folder-count">'+its.length+'</span></span>'}
 
@@ -1391,7 +1458,7 @@ function atRenderShelf(m){
   const c=atChar();if(!c)return;
   const tags=[...new Set(itemsOf(charId).flatMap(atItemTags))].sort((a,b)=>a.localeCompare(b,'ru'));
   const top='<div class="at-character-controls">'+atIcon('Вернуться в ателье',"go('chars')",ICON('back'))+atAppearance(c)+'<div class="at-icon-row">'+atIcon('Оформление','atOpenTheme()','✧')+atIcon(selOn?'Отменить выбор':'Выбрать наряды','toggleSel()',ICON('check'),true,selOn)+'</div></div>'+atSegment([{label:'Гардероб',icon:ICON('hanger'),on:atTab==='wardrobe',fn:"atTab='wardrobe';atBook='';render()"},{label:'Лукбуки',icon:'<span class="at-book-symbol">▤</span>',on:atTab==='books',fn:"atCollapsed=true;atTab='books';atFolder='';atTags.clear();render()"}],'at-wardrobe-tabs');
-  const filter='<div class="at-bar at-style-bar"><span class="at-style-label">Стили</span>'+atButton('Все',"atTags.clear();render()",!atTags.size)+tags.map(t=>'<button style="background:'+atTagColor(t)+';color:#393039" data-tag="'+atAttr(t)+'" aria-pressed="'+atTags.has(t)+'" onclick="atToggleTag(this.dataset.tag)">'+esc(t)+'</button>').join('')+'</div>';
+  const filter='<div class="at-bar at-style-bar"><span class="at-style-label">Стили</span>'+atButton('Все',"atTags.clear();render()",!atTags.size)+tags.map(t=>'<button style="background:'+atTagColor(t)+';color:#393039" data-tag="'+atAttr(t)+'" aria-pressed="'+atTags.has(t)+'" onclick="atToggleTag(this.dataset.tag)">'+esc(atTagLabel(t))+'</button>').join('')+'</div>';
   let content='';
   if(atTab==='books'&&!atBook){
     content='<div class="at-toolbar ed"><button onclick="atEditBook()">＋ Новый лукбук</button></div><div class="at-books">'+atBooks().map(b=>{const cover=itemsOf(charId).find(i=>i.id===b.cover);return '<article class="at-cover" style="background:'+atColor(b.color)+'" data-id="'+atAttr(b.id)+'" onclick="atBook=this.dataset.id;render()"><small>WARDROBE / LOOKBOOK</small><h2>'+esc(b.name)+'</h2>'+(cover?'<img loading="lazy" src="'+atAttr(cover.img)+'" alt="">':'<div style="aspect-ratio:3/4"></div>')+'<small>'+esc(b.subtitle||'')+'</small><small>'+itemsOf(charId).filter(i=>b.items?.includes(i.id)).length+' образов</small></article>'}).join('')+'</div>';
@@ -1409,7 +1476,10 @@ function atUnfiled(){let c=catsOf(charId).find(c=>c.atUnfiled);if(!c){c={id:'c_u
 function atAddOutfit(){if(!can())return;let target=atFolder||catsOf(charId).find(c=>c.atUnfiled)?.id;if(!target){target=atUnfiled();commit()}openAdd(target)}
 function atDeleteFolder(id){if(!can())return;const c=S.cats.find(c=>c.id===id);if(!c||c.atUnfiled||!confirm('Удалить папку «'+c.name+'»? Наряды сохранятся в гардеробе.'))return;const target=atUnfiled();for(const i of S.items)if(i.cat===id)i.cat=target;S.cats=S.cats.filter(c=>c.id!==id);atFolder='';V='shelf';commit();render()}
 function atAppendTag(t){const e=$('atTagInput');e.value=[...new Set([...e.value.split(',').map(x=>x.trim()).filter(Boolean),t])].join(', ')}
-function atEditTags(){if(!can()||!item())return;const i=item();atModal('Теги наряда','<p class="note">Через запятую. Один тег может использоваться в разных гардеробах.</p><input id="atTagInput" value="'+atAttr(atItemTags(i).join(', '))+'"><div class="at-bar">'+atAllTags().map(t=>'<button class="ghost" data-tag="'+atAttr(t)+'" onclick="atAppendTag(this.dataset.tag)">'+esc(t)+'</button>').join('')+'</div>',()=>{i.tags=[...new Set($('atTagInput').value.split(',').map(t=>t.trim()).filter(Boolean))];commit();render()})}
+function atEditTags(id){if(!can())return;const i=id?S.items.find(x=>x.id===id):item();if(!i)return;const options=[...new Set([...AT_DEFAULT_TAGS,...atAllTags(),...atItemTags(i)])];let chosen=new Set(atItemTags(i));atModal('Стили наряда','<div class="at-place-preview"><img src="'+atAttr(i.img)+'" alt=""><div><b>Теги</b><small>Отметь подходящие стили</small></div></div><div class="at-tag-picker" id="at-tag-picker">'+options.map(t=>'<button type="button" class="at-tag-chip" style="--tag-bg:'+atTagColor(t)+'" data-tag="'+atAttr(t)+'" aria-pressed="'+chosen.has(t)+'">'+esc(atTagLabel(t))+'</button>').join('')+'</div><label class="at-field">Свой тег<input id="at-new-tag" placeholder="Например, 🐉 Драконье"></label><button class="ghost" id="at-new-tag-add">＋ Добавить тег</button>',()=>{const current=S.items.find(x=>x.id===i.id);if(!current)return false;const pending=$('at-new-tag').value.trim();if(pending)chosen.add(pending);current.tags=[...chosen];commit();render()});
+ const pick=$('at-tag-picker');pick.onclick=e=>{const b=e.target.closest('button[data-tag]');if(!b)return;const t=b.dataset.tag;chosen.has(t)?chosen.delete(t):chosen.add(t);b.setAttribute('aria-pressed',String(chosen.has(t)))};
+ $('at-new-tag-add').onclick=()=>{const e=$('at-new-tag'),t=e.value.trim();if(!t)return;chosen.add(t);let b=[...pick.querySelectorAll('button')].find(x=>x.dataset.tag===t);if(!b){b=document.createElement('button');b.type='button';b.className='at-tag-chip';b.dataset.tag=t;b.textContent=atTagLabel(t);b.style.setProperty('--tag-bg',atTagColor(t));pick.append(b)}b.setAttribute('aria-pressed','true');e.value=''}
+}
 function atEditBook(id){if(!can())return;const c=atChar(),b=atBooks().find(x=>x.id===id),its=itemsOf(charId);if(!c)return;atModal('Лукбук','<input id="atBookName" placeholder="Название" value="'+atAttr(b?.name||'')+'"><input id="atBookSub" placeholder="Подзаголовок" value="'+atAttr(b?.subtitle||'')+'"><label>Цвет обложки <input type="color" id="atBookColor" value="'+atColor(b?.color)+'"></label><label>Обложка <select id="atBookCover"><option value="">Без фото</option>'+its.map((i,n)=>'<option value="'+atAttr(i.id)+'" '+(i.id===b?.cover?'selected':'')+'>Образ '+(n+1)+'</option>').join('')+'</select></label><div class="at-dialog-list">'+its.map((i,n)=>'<label><input type="checkbox" class="at-book-item" value="'+atAttr(i.id)+'" '+(b?.items?.includes(i.id)?'checked':'')+'><img loading="lazy" src="'+atAttr(i.img)+'" alt=""><span>Образ '+(n+1)+'</span></label>').join('')+'</div>'+(b?'<button class="ghost" onclick="atDeleteBook()">Удалить лукбук</button>':''),()=>{const name=$('atBookName').value.trim();if(!name){toast('Введи название');return false}const next={...b,id:b?.id||'book_'+Date.now(),name,subtitle:$('atBookSub').value,color:$('atBookColor').value,cover:$('atBookCover').value,items:[...document.querySelectorAll('.at-book-item:checked')].map(e=>e.value)};c.books=[...atBooks().filter(x=>x.id!==next.id),next];commit();render()})}
 function atDeleteBook(){if(!can()||!confirm('Удалить только лукбук? Наряды останутся.'))return;atChar().books=atBooks().filter(b=>b.id!==atBook);atBook='';commit();$('atDialog').close();render()}
 function atClearTheme(){$('atUserStyle')?.remove()}
