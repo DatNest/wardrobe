@@ -1581,5 +1581,169 @@
    "chars:chsaved_1l73yh9_ch1794787391416": 1796445199213,
    "items:i1796744422733": 1796744820908
   }
- }
+ },
+ "tagDefs": [
+  {
+   "id": "Альтернативное",
+   "name": "Альтернативное",
+   "emoji": "⛓️",
+   "color": "#d9e3ce",
+   "scope": "",
+   "order": 0,
+   "deleted": false
+  },
+  {
+   "id": "Бохо",
+   "name": "Бохо",
+   "emoji": "🌿",
+   "color": "#cde1e6",
+   "scope": "",
+   "order": 1,
+   "deleted": false
+  },
+  {
+   "id": "Весеннее",
+   "name": "Весеннее",
+   "emoji": "🌷",
+   "color": "#efd5c9",
+   "scope": "",
+   "order": 2,
+   "deleted": false
+  },
+  {
+   "id": "Винтаж",
+   "name": "Винтаж",
+   "emoji": "📻",
+   "color": "#e9d8bc",
+   "scope": "",
+   "order": 3,
+   "deleted": false
+  },
+  {
+   "id": "Готика",
+   "name": "Готика",
+   "emoji": "🦇",
+   "color": "#e9d8bc",
+   "scope": "",
+   "order": 4,
+   "deleted": false
+  },
+  {
+   "id": "Домашнее",
+   "name": "Домашнее",
+   "emoji": "🧸",
+   "color": "#efd5c9",
+   "scope": "",
+   "order": 5,
+   "deleted": false
+  },
+  {
+   "id": "Зимнее",
+   "name": "Зимнее",
+   "emoji": "❄️",
+   "color": "#e8cdd8",
+   "scope": "",
+   "order": 6,
+   "deleted": false
+  },
+  {
+   "id": "Летнее",
+   "name": "Летнее",
+   "emoji": "🌻",
+   "color": "#d9e3ce",
+   "scope": "",
+   "order": 7,
+   "deleted": false
+  },
+  {
+   "id": "🌙 Ночное",
+   "name": "Ночное",
+   "emoji": "🌙",
+   "color": "#e9d8bc",
+   "scope": "",
+   "order": 8,
+   "deleted": false
+  },
+  {
+   "id": "Осеннее",
+   "name": "Осеннее",
+   "emoji": "🍂",
+   "color": "#dcd5e8",
+   "scope": "",
+   "order": 9,
+   "deleted": false
+  },
+  {
+   "id": "Официальное",
+   "name": "Официальное",
+   "emoji": "🕴️",
+   "color": "#efd5c9",
+   "scope": "",
+   "order": 10,
+   "deleted": false
+  },
+  {
+   "id": "🌴 Пляж",
+   "name": "Пляж",
+   "emoji": "🌴",
+   "color": "#e9d8bc",
+   "scope": "",
+   "order": 11,
+   "deleted": false
+  },
+  {
+   "id": "Повседневность",
+   "name": "Повседневность",
+   "emoji": "☕",
+   "color": "#efd5c9",
+   "scope": "",
+   "order": 12,
+   "deleted": false
+  },
+  {
+   "id": "Праздничное",
+   "name": "Праздничное",
+   "emoji": "🥂",
+   "color": "#cde1e6",
+   "scope": "",
+   "order": 13,
+   "deleted": false
+  },
+  {
+   "id": "Романтика",
+   "name": "Романтика",
+   "emoji": "🎀",
+   "color": "#efd5c9",
+   "scope": "",
+   "order": 14,
+   "deleted": false
+  },
+  {
+   "id": "Сказочное",
+   "name": "Сказочное",
+   "emoji": "🔮",
+   "color": "#efd5c9",
+   "scope": "",
+   "order": 15,
+   "deleted": false
+  },
+  {
+   "id": "Спорт",
+   "name": "Спорт",
+   "emoji": "👟",
+   "color": "#dcd5e8",
+   "scope": "",
+   "order": 16,
+   "deleted": false
+  },
+  {
+   "id": "👽 Weirdcore",
+   "name": "Weirdcore",
+   "emoji": "👽",
+   "color": "#efd5c9",
+   "scope": "",
+   "order": 17,
+   "deleted": false
+  }
+ ]
 }
