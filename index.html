@@ -286,7 +286,14 @@ header h1{font-size:25px}header .ic{width:32px;height:32px}.at-home-line{margin-
 .at-tag-picker .at-tag-chip[aria-pressed=true]:after{content:' ✓'}
 @media(max-width:600px){.at-compass{width:27px;height:27px;bottom:5px;right:5px}.at-compass svg{width:17px;height:17px}.at-tags .at-tag-chip{font-size:9px;padding:3px 5px}}
 </style>
-</head>
+<style>
+/* Universal add control, outside all character collections */
+.at-home-line .at-global-add{width:48px;height:35px;min-height:0;min-width:0;aspect-ratio:auto;flex:none;padding:0;display:grid;place-items:center;border:1.5px dashed var(--ac);border-radius:11px;background:transparent;color:var(--ac);box-shadow:none}
+.at-home-line .at-global-add .i{width:19px;height:19px}
+.at-home-line .at-global-add:hover,.at-home-line .at-global-add:focus-visible{background:var(--ac2)}
+.ro .at-home-line .at-global-add{display:none!important}
+@media(max-width:680px){.at-home-line{flex-wrap:wrap;gap:4px}.at-home-line>.at-home-tabs{flex:1 0 100%}.at-home-line>.at-icon-row{margin-left:auto;padding-bottom:5px}.at-home-line .at-global-add{width:44px;height:28px}.at-home-line .at-global-add .i{width:16px;height:16px}}
+</style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-hanger" viewBox="0 0 24 24"><path d="M12 7a2.5 2.5 0 1 0-2.5-2.5M12 7v2.5L2.5 17a1.5 1.5 0 0 0 1 2.7h17a1.5 1.5 0 0 0 1-2.7L12 9.5"/></symbol>
@@ -611,7 +618,7 @@ function saveCh(){
   const f=$('chFile').files[0];
   const done=img=>{
     if(chEdit){const c=S.chars.find(x=>x.id===chEdit);c.name=name;c.desc=desc;if(img!==undefined){c.img=img;c.v=Date.now()}}
-    else S.chars.push({id:'ch'+Date.now(),name,desc,img:img||'',kind:atKind,group:atHome});
+    else S.chars.push({id:'ch'+Date.now(),name,desc,img:img||'',kind:atKind,group:'all'});
     commit();dCh.close();render();
   };
   if(f)shrink(f,700,done);else done();
@@ -1383,10 +1390,10 @@ function atRenderHome(m){
   const filters=atSegment(Object.entries(labels).map(([k,v])=>({label:v,on:atHome===k,fn:"atSetHome('"+k+"')"})),'at-home-tabs');
   const list=base.filter(c=>atHome==='all'||c.group===atHome),groups=new Map();
   for(const c of list){const k=c.collection||'';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(c)}
-  const add=can()?'<button class="addc ed at-add-character" onclick="openCh()" aria-label="Добавить" title="Добавить">'+ICON('plus')+'</button>':'';
+  const add=can()?'<button class="addc ed at-add-character at-global-add" onclick="openCh()" aria-label="'+(atKind==='persona'?'Добавить персону':'Добавить персонажа')+'" title="'+(atKind==='persona'?'Добавить персону':'Добавить персонажа')+'">'+ICON('plus')+'</button>':'';
   const entries=[...groups];
-  m.innerHTML='<div class="at-home-line">'+filters+'<div class="at-icon-row">'+atIcon('Распределить по разделам','atSortPeople()',ICON('move'),true)+'</div></div>'+
-    (entries.length?entries.map(([k,cs],idx)=>'<section class="at-group">'+(k?'<h2>'+esc(k)+'</h2>':'')+'<div class="cgr">'+(idx===0?add:'')+cs.map(charTile).join('')+'</div></section>').join(''):'<div class="cgr">'+add+'</div><div class="empty">Пока пусто.</div>');
+  m.innerHTML='<div class="at-home-line">'+filters+'<div class="at-icon-row">'+atIcon('Распределить по разделам','atSortPeople()',ICON('move'),true)+add+'</div></div>'+
+    (entries.length?entries.map(([k,cs])=>'<section class="at-group">'+(k?'<h2>'+esc(k)+'</h2>':'')+'<div class="cgr">'+cs.map(charTile).join('')+'</div></section>').join(''):'<div class="empty">Пока пусто.</div>');
   atDecoratePeople(m);
 }
 
