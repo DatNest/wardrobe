@@ -328,6 +328,15 @@ textarea{overflow-y:auto;max-height:45vh;min-width:0}
 .t .p>.at-tags .at-tag-chip:hover,.t .p>.at-tags .at-tag-chip:focus-visible{background:var(--ac2)!important;opacity:1;filter:none}
 .t .p>.at-tags.at-tags-empty,.t .p>.ck~.at-tags{display:none}
 @media(max-width:600px){.t .p>.at-tags{top:5px;right:5px;gap:2px;padding:2px 3px;max-width:calc(100% - 10px)}.t .p>.nw~.at-tags{max-width:calc(100% - 64px)}.t .p>.hb~.at-tags{right:34px;max-width:calc(100% - 39px)}.t .p>.nw~.hb~.at-tags{max-width:calc(100% - 94px)}.t .p>.at-tags .at-tag-chip{width:17px;min-width:17px;height:19px;font-size:11px}}
+</style><style>
+.at-tag-manager{display:flex;flex-direction:column;gap:6px;max-height:47vh;overflow-y:auto;margin:9px 0}
+.at-manager-row{display:grid;grid-template-columns:42px minmax(0,1fr) 30px 25px 25px 25px;align-items:center;gap:4px;padding:6px;border-bottom:1px solid var(--bd)}
+.at-manager-row input,.at-manager-row select{min-width:0;width:100%;margin:0;padding:5px;font-size:12px}
+.at-manager-row .at-manager-emoji{text-align:center;font-size:16px}
+.at-manager-row .at-manager-color{height:28px;padding:2px}
+.at-manager-row .at-icon{width:25px;height:25px;font-size:14px}
+.at-manager-row .at-manager-scope{grid-column:2/-1;font-size:11px}
+@media(max-width:420px){.at-manager-row{grid-template-columns:35px minmax(0,1fr) 26px 23px 23px 23px;gap:3px;padding:4px}.at-manager-row .at-icon{width:23px;height:23px}}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -485,6 +494,7 @@ function migrate(){
   if(!Array.isArray(S.cats))S.cats=[];
   if(!Array.isArray(S.items))S.items=[];
   if(!Array.isArray(S.looks))S.looks=[];
+  if(!Array.isArray(S.tagDefs))S.tagDefs=[];
   if(S.cats.some(c=>!c.char)){
     if(!S.chars.length)S.chars.push({id:'ch1',name:'Персонаж 1',img:''});
     const f=S.chars[0].id;S.cats.forEach(c=>{if(!c.char)c.char=f});
@@ -581,6 +591,7 @@ function render(){
      :`<div class="empty" style="margin-top:40px">Пока нет ни одной полки.<button class="ed" onclick="addCat()">${ICON('plus')} Создать полку</button></div>`);
   }
   if(home)atRenderHome(m);else if(V==='shelf')atRenderShelf(m);else if(V==='cat'||V==='fav')atDecorate(m);
+  atSaveNavigation();
 }
 // Wheel routing: use the nearest genuinely scrollable container, including dialogs.
 document.addEventListener('wheel',e=>{
@@ -784,7 +795,7 @@ async function saveImg(){try{const b=await toPng($('vImg').src);const a=document
 
 /* Wardrobe sync v7: authenticated reads, GitHub error details, safe local-first merge. */
 const SYNC_DELAY=12*60*1000;
-const DATA_GROUPS=['chars','cats','items','looks'];
+const DATA_GROUPS=['chars','cats','items','looks','tagDefs'];
 let syncBase=null,syncBusy=false,syncAgain=false,syncDebounce=null,lastSyncStart=0,lastSyncError=0,syncFailCount=0;
 let syncState='unknown',syncInfo='',repoCache=null,remotePath=null,remoteBranch=null;
 const snapshot=raw=>{
@@ -838,8 +849,9 @@ function hashRecord(o){
   return (h>>>0).toString(36);
 }
 function conflictCopy(group,local){
-  const c={...local},prefix={chars:'ch',cats:'c',items:'i',looks:'look_'}[group];
+  const c={...local},prefix={chars:'ch',cats:'c',items:'i',looks:'look_',tagDefs:'tag_'}[group];
   c.id=prefix+'saved_'+hashRecord(local)+'_'+String(local.id).replace(/[^\w-]/g,'').slice(-20);
+  if(group==='tagDefs')return {...local,id:local.id+'_conflict_'+hashRecord(local),disabled:true};
   if(group==='chars'||group==='cats'||group==='looks')c.name=(c.name||'Без названия')+' · копия с устройства';
   else c.desc=(c.desc||'')+'\n(Сохранённая версия с другого устройства)';
   return c;
@@ -1323,7 +1335,7 @@ async function downloadBackup(){
   if(missed)$('ghStatus').textContent='Не все фотографии удалось включить в JSON ('+missed+'). Сохрани папку images в GitHub и не удаляй её.';
 }
 function freshRestoreId(group,old,used){
-  const pre={chars:'ch',cats:'c',items:'i',looks:'l'}[group];
+  const pre={chars:'ch',cats:'c',items:'i',looks:'l',tagDefs:'tag_'}[group];
   let next;do{next=pre+'restore_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10)}while(used.has(next));
   used.add(next);return next;
 }
@@ -1395,7 +1407,7 @@ async function startWardrobe(){
   const migrated=migrate();if(migrated){save();dirty=true}
   reloadBase();lastStable=snapshot(S);
   if(dirty)restoreMark(true);else setSyncState('unknown');
-  render();
+  atRestoreNavigation();render();atFinishNavigationRestore();
   await backupLegacyLocal();
   syncOnce('auto');
 }
@@ -1410,14 +1422,33 @@ function atSwitchKind(kind){atHomeMemory[atKind]=atHome;atKind=kind;atHome=atHom
 function atSetHome(k){atHome=k;atHomeMemory[atKind]=k;render()}
 const AT_COLORS=['#e8cdd8','#d9e3ce','#dcd5e8','#e9d8bc','#cde1e6','#efd5c9'];
 const atChar=()=>S.chars.find(c=>c.id===charId);
-const atAllTags=()=>[...new Set(S.items.flatMap(atItemTags))].sort((a,b)=>a.localeCompare(b,'ru'));
+const atAllTags=()=>atTagCatalog().map(d=>d.id);
 const atBooks=()=>Array.isArray(atChar()?.books)?atChar().books:[];
 const atItemTags=i=>Array.isArray(i.tags)?i.tags.filter(t=>typeof t==='string'):[];
 const AT_DEFAULT_TAGS=['Повседневность','Готика','Спорт','Сказочное','Бохо','Романтика','Официальное','Домашнее','Праздничное','Альтернативное','Винтаж','Летнее','Зимнее','Осеннее','Весеннее'];
 const AT_TAG_EMOJI=[[/гот|goth|dark/i,'🦇'],[/повсед|casual|everyday/i,'☕'],[/спорт|sport|athlet/i,'👟'],[/сказ|фент|фэнт|fantas|fairy/i,'🪄'],[/бохо|boho/i,'🌿'],[/роман|romantic/i,'🎀'],[/офиц|делов|formal|business/i,'🕴️'],[/домаш|home|lounge/i,'🧸'],[/празд|вечер|party|evening/i,'🥂'],[/альтер|alt|punk/i,'⛓️'],[/винтаж|retro|vintage/i,'📻'],[/летн|лето|summer/i,'🌻'],[/зим|winter/i,'❄️'],[/осен|autumn|fall/i,'🍂'],[/весен|spring/i,'🌷'],[/лес|forest/i,'🍃'],[/боев|combat/i,'⚔️'],[/пляж|beach/i,'🐚'],[/сон|sleep/i,'🌙'],[/работ|work/i,'💼']];
-function atTagEmoji(t){const text=String(t).trim();const clusters=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(text)].map(x=>x.segment):Array.from(text);const custom=clusters.find(x=>/\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u.test(x));return custom||AT_TAG_EMOJI.find(([r])=>r.test(text))?.[1]||'✦'}
-function atTagLabel(t){if(/^\s*\p{Extended_Pictographic}/u.test(t))return t;return (AT_TAG_EMOJI.find(([r])=>r.test(t))?.[1]||'✦')+' '+t}
-const atTagColor=t=>AT_COLORS[Array.from(t).reduce((a,c)=>a+c.codePointAt(0),0)%AT_COLORS.length];
+function atLegacyEmoji(t){const text=String(t).trim();const clusters=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(text)].map(x=>x.segment):Array.from(text);const custom=clusters.find(x=>/\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u.test(x));return custom||AT_TAG_EMOJI.find(([r])=>r.test(text))?.[1]||'✦'}
+function atLegacyColor(t){return AT_COLORS[Array.from(t).reduce((a,c)=>a+c.codePointAt(0),0)%AT_COLORS.length]}
+function atTagOwner(i){return S.cats.find(c=>c.id===i.cat)?.char||''}
+function atTagDefinition(id){return (S.tagDefs||[]).find(d=>d.id===id&&!d.disabled)}
+function atTagFallback(id){const e=atLegacyEmoji(id);return {id,name:id.trim().startsWith(e)?id.trim().slice(e.length).trim()||id:id,emoji:e,color:atLegacyColor(id),scope:'',order:10000}}
+function atTagCatalog(owner){const defs=new Map((S.tagDefs||[]).filter(d=>!d.disabled).map(d=>[d.id,d]));const keys=new Set([...AT_DEFAULT_TAGS,...S.items.flatMap(atItemTags),...defs.keys()]);return [...keys].map(id=>defs.get(id)||atTagFallback(id)).filter(d=>!d.deleted&&(!owner||!d.scope||d.scope===owner)).sort((a,b)=>(a.order??10000)-(b.order??10000)||a.name.localeCompare(b.name,'ru'))}
+function atTagEmoji(t){return atTagDefinition(t)?.emoji||atLegacyEmoji(t)}
+function atTagLabel(t){const d=atTagDefinition(t)||atTagFallback(t);return d.emoji+' '+d.name}
+function atTagColor(t){const color=atTagDefinition(t)?.color;return /^#[0-9a-f]{6}$/i.test(color||'')?color:atLegacyColor(t)}
+function atTagActive(t){return !atTagDefinition(t)?.deleted}
+let atTagDraft=[];
+function atOpenTagManager(){if(!can())return;atTagRemoved=[];atTagDraft=atTagCatalog(charId).map(d=>({...d}));atModal('Редактор тегов','<p class="note">Общие теги доступны всем. Индивидуальные — только этому персонажу. Изменения применяются после сохранения.</p><div id="at-tag-manager" class="at-tag-manager"></div><button class="ghost" onclick="atManagerAdd()">＋ Новый тег</button>',atManagerSave);atManagerDraw()}
+function atManagerDraw(){const el=$('at-tag-manager');el.innerHTML=atTagDraft.map((d,i)=>'<div class="at-manager-row" data-index="'+i+'"><input class="at-manager-emoji" aria-label="Эмоджи" value="'+atAttr(d.emoji)+'"><input class="at-manager-name" aria-label="Название" value="'+atAttr(d.name)+'"><input class="at-manager-color" type="color" aria-label="Цвет" value="'+atColor(d.color)+'"><button class="at-icon" title="Выше" aria-label="Выше" onclick="atManagerMove('+i+',-1)" '+(i===0?'disabled':'')+'>↑</button><button class="at-icon" title="Ниже" aria-label="Ниже" onclick="atManagerMove('+i+',1)" '+(i===atTagDraft.length-1?'disabled':'')+'>↓</button><button class="at-icon" title="Удалить" aria-label="Удалить" onclick="atManagerDelete('+i+')">×</button><select class="at-manager-scope" aria-label="Область действия"><option value="">Общий</option><option value="'+atAttr(charId||'')+'" '+(d.scope?'selected':'')+'>Только '+esc(charName(charId))+'</option></select></div>').join('')}
+function atManagerRead(){for(const row of $('at-tag-manager').querySelectorAll('.at-manager-row')){const d=atTagDraft[Number(row.dataset.index)];d.name=row.querySelector('.at-manager-name').value.trim();d.emoji=row.querySelector('.at-manager-emoji').value.trim();d.color=row.querySelector('.at-manager-color').value;d.scope=row.querySelector('.at-manager-scope').value}}
+let atTagRemoved=[];
+function atManagerAdd(){atManagerRead();atTagDraft.push({id:'tag_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8),name:'Новый тег',emoji:'✨',color:'#e5d7df',scope:''});atManagerDraw();$('at-tag-manager').lastElementChild?.scrollIntoView({block:'nearest'})}
+function atManagerMove(i,n){atManagerRead();const j=i+n;if(j<0||j>=atTagDraft.length)return;[atTagDraft[i],atTagDraft[j]]=[atTagDraft[j],atTagDraft[i]];atManagerDraw()}
+function atManagerDelete(i){atManagerRead();const d=atTagDraft[i];if(!confirm('Удалить тег «'+d.name+'»? Наряды сохранятся.'))return;atTagRemoved.push(d);atTagDraft.splice(i,1);atManagerDraw()}
+function atManagerSave(){atManagerRead();for(const d of atTagDraft){if(!d.name){toast('У каждого тега должно быть название');return false}if(d.scope&&S.items.some(i=>atItemTags(i).includes(d.id)&&atTagOwner(i)!==d.scope)){toast('Тег «'+d.name+'» используется другими персонажами. Оставь его общим.');return false}}
+ const map=new Map((S.tagDefs||[]).map(d=>[d.id,d]));atTagDraft.forEach((d,i)=>map.set(d.id,{...d,emoji:atLegacyEmoji(d.emoji||d.name),order:i,deleted:false}));for(const d of atTagRemoved){map.set(d.id,{...d,deleted:true});for(const item of S.items)if(Array.isArray(item.tags))item.tags=item.tags.filter(t=>t!==d.id);atTags.delete(d.id)}S.tagDefs=[...map.values()];atTagRemoved=[];commit();render();toast('Теги сохранены')
+}
+
 const atAttr=s=>esc(s).replace(/'/g,'&#39;');
 const atButton=(t,fn,on=false,cls='ghost')=>'<button class="'+cls+'" aria-pressed="'+on+'" onclick="'+fn+'">'+esc(t)+'</button>';
 const atData=(el,k)=>el.dataset[k];
@@ -1451,8 +1482,8 @@ function atDecorate(m){
     node.querySelector(':scope > span')?.remove();
     const id=(node.getAttribute('onclick')||'').match(/(?:pick|openItem)\('([^']+)'/)?.[1],i=index.get(id);if(!i)continue;
     const div=document.createElement('div');div.className='at-tags';
-    for(const t of atItemTags(i)){
-      const b=document.createElement('button');b.type='button';b.className='at-tag-chip';b.textContent=atTagEmoji(t);b.title=t;b.setAttribute('aria-label',t);b.style.background=atTagColor(t);b.style.color='#393039';
+    for(const t of atItemTags(i).filter(atTagActive)){
+      const b=document.createElement('button');b.type='button';b.className='at-tag-chip';b.textContent=atTagEmoji(t);b.title=atTagLabel(t);b.setAttribute('aria-label',atTagLabel(t));b.style.background=atTagColor(t);b.style.color='#393039';
       b.onclick=e=>{e.stopPropagation();if(selOn)return;if(V!=='shelf'||atTab==='books'){V='shelf';atFolder='';atTab='wardrobe';atBook=''}atToggleTag(t)};div.append(b)
     }
     if(can()&&!selOn){const p=node.querySelector('.p');if(p)p.append(atTagControl(i.id),atCompass('Распределить наряд',()=>atPlaceOutfit(i.id)))}
@@ -1504,7 +1535,7 @@ function atViewAppearance(){const c=atChar();if(!c)return;atModal('Внешно�
 
 function atRenderShelf(m){
   const c=atChar();if(!c)return;
-  const tags=[...new Set(itemsOf(charId).flatMap(atItemTags))].sort((a,b)=>a.localeCompare(b,'ru'));
+  const tags=atTagCatalog(charId).map(d=>d.id);
   const top='<div class="at-character-controls">'+atIcon('Вернуться в ателье',"go('chars')",ICON('back'))+atAppearance(c)+'<div class="at-icon-row">'+atIcon('Оформление','atOpenTheme()','✧')+atIcon(selOn?'Отменить выбор':'Выбрать наряды','toggleSel()',ICON('check'),true,selOn)+'</div></div>'+atSegment([{label:'Гардероб',icon:ICON('hanger'),on:atTab==='wardrobe',fn:"atTab='wardrobe';atBook='';render()"},{label:'Лукбуки',icon:'<span class="at-book-symbol">▤</span>',on:atTab==='books',fn:"atCollapsed=true;atTab='books';atFolder='';atTags.clear();render()"}],'at-wardrobe-tabs');
   const filter='<div class="at-bar at-style-bar"><span class="at-style-label">Стили</span>'+atButton('Все',"atTags.clear();render()",!atTags.size)+tags.map(t=>'<button style="background:'+atTagColor(t)+';color:#393039" data-tag="'+atAttr(t)+'" aria-pressed="'+atTags.has(t)+'" onclick="atToggleTag(this.dataset.tag)">'+esc(atTagLabel(t))+'</button>').join('')+'</div>';
   let content='';
@@ -1514,7 +1545,7 @@ function atRenderShelf(m){
     const b=atBooks().find(b=>b.id===atBook);
     if(atTab==='books'&&!b){atBook='';return atRenderShelf(m)}
     const its=itemsOf(charId).filter(atVisible);
-    content=(b?'<div class="at-toolbar"><button class="ghost" onclick="atBook=\'\';render()">‹ Лукбуки</button><button class="ghost ed" onclick="atEditBook(atBook)">Изменить выпуск</button></div><h2>'+esc(b.name)+'</h2><p class="note">'+esc(b.subtitle||'')+'</p>':'<div class="at-filter-line">'+filter+atFolderButtons()+atIcon('Добавить наряд','atAddOutfit()',ICON('plus'),true)+'</div>')+'<div class="note">'+its.length+' образов</div><div class="at-grid" data-layout="'+atLayout(c.layout)+'">'+its.map(tile).join('')+'</div>';
+    content=(b?'<div class="at-toolbar"><button class="ghost" onclick="atBook=\'\';render()">‹ Лукбуки</button><button class="ghost ed" onclick="atEditBook(atBook)">Изменить выпуск</button></div><h2>'+esc(b.name)+'</h2><p class="note">'+esc(b.subtitle||'')+'</p>':'<div class="at-filter-line">'+filter+atIcon('Редактировать список тегов','atOpenTagManager()',ICON('edit'),true)+atFolderButtons()+atIcon('Добавить наряд','atAddOutfit()',ICON('plus'),true)+'</div>')+'<div class="note">'+its.length+' образов</div><div class="at-grid" data-layout="'+atLayout(c.layout)+'">'+its.map(tile).join('')+'</div>';
   }
   m.innerHTML=top+'<div class="at-scope" id="atScope">'+content+'</div>';atDecorate(m);atApplyTheme(c);
 }
@@ -1524,7 +1555,7 @@ function atUnfiled(){let c=catsOf(charId).find(c=>c.atUnfiled);if(!c){c={id:'c_u
 function atAddOutfit(){if(!can())return;let target=atFolder||catsOf(charId).find(c=>c.atUnfiled)?.id;if(!target){target=atUnfiled();commit()}openAdd(target)}
 function atDeleteFolder(id){if(!can())return;const c=S.cats.find(c=>c.id===id);if(!c||c.atUnfiled||!confirm('Удалить папку «'+c.name+'»? Наряды сохранятся в гардеробе.'))return;const target=atUnfiled();for(const i of S.items)if(i.cat===id)i.cat=target;S.cats=S.cats.filter(c=>c.id!==id);atFolder='';V='shelf';commit();render()}
 function atAppendTag(t){const e=$('atTagInput');e.value=[...new Set([...e.value.split(',').map(x=>x.trim()).filter(Boolean),t])].join(', ')}
-function atEditTags(id){if(!can())return;const i=id?S.items.find(x=>x.id===id):item();if(!i)return;const options=[...new Set([...AT_DEFAULT_TAGS,...atAllTags(),...atItemTags(i)])];let chosen=new Set(atItemTags(i));atModal('Стили наряда','<div class="at-place-preview"><img src="'+atAttr(i.img)+'" alt=""><div><b>Теги</b><small>Отметь подходящие стили</small></div></div><div class="at-tag-picker" id="at-tag-picker">'+options.map(t=>'<button type="button" class="at-tag-chip" style="--tag-bg:'+atTagColor(t)+'" data-tag="'+atAttr(t)+'" aria-pressed="'+chosen.has(t)+'">'+esc(atTagLabel(t))+'</button>').join('')+'</div><label class="at-field">Свой тег<input id="at-new-tag" placeholder="Например, 🐉 Драконье"></label><button class="ghost" id="at-new-tag-add">＋ Добавить тег</button>',()=>{const current=S.items.find(x=>x.id===i.id);if(!current)return false;const pending=$('at-new-tag').value.trim();if(pending)chosen.add(pending);current.tags=[...chosen];commit();render()});
+function atEditTags(id){if(!can())return;const i=id?S.items.find(x=>x.id===id):item();if(!i)return;const options=[...new Set([...atTagCatalog(atTagOwner(i)).map(d=>d.id),...atItemTags(i).filter(atTagActive)])];let chosen=new Set(atItemTags(i).filter(atTagActive));atModal('Стили наряда','<div class="at-place-preview"><img src="'+atAttr(i.img)+'" alt=""><div><b>Теги</b><small>Отметь подходящие стили</small></div></div><div class="at-tag-picker" id="at-tag-picker">'+options.map(t=>'<button type="button" class="at-tag-chip" style="--tag-bg:'+atTagColor(t)+'" data-tag="'+atAttr(t)+'" aria-pressed="'+chosen.has(t)+'">'+esc(atTagLabel(t))+'</button>').join('')+'</div><label class="at-field">Свой тег<input id="at-new-tag" placeholder="Например, 🐉 Драконье"></label><button class="ghost" id="at-new-tag-add">＋ Добавить тег</button>',()=>{const current=S.items.find(x=>x.id===i.id);if(!current)return false;const pending=$('at-new-tag').value.trim();if(pending)chosen.add(pending);current.tags=[...chosen].filter(atTagActive);commit();render()});
  const pick=$('at-tag-picker');pick.onclick=e=>{const b=e.target.closest('button[data-tag]');if(!b)return;const t=b.dataset.tag;chosen.has(t)?chosen.delete(t):chosen.add(t);b.setAttribute('aria-pressed',String(chosen.has(t)))};
  $('at-new-tag-add').onclick=()=>{const e=$('at-new-tag'),t=e.value.trim();if(!t)return;chosen.add(t);let b=[...pick.querySelectorAll('button')].find(x=>x.dataset.tag===t);if(!b){b=document.createElement('button');b.type='button';b.className='at-tag-chip';b.dataset.tag=t;b.textContent=atTagLabel(t);b.style.setProperty('--tag-bg',atTagColor(t));pick.append(b)}b.setAttribute('aria-pressed','true');e.value=''}
 }
@@ -1545,6 +1576,15 @@ function atExportCSS(){const a=document.createElement('a');a.href=URL.createObje
 function atOpenTheme(){const c=atChar();if(!c)return;atModal('Оформление · '+c.name,'<div class="at-theme"><label>Вёрстка<select id="atLayout">'+['classic','editorial','masonry','scrapbook'].map(x=>'<option '+(atLayout(c.layout)===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label>Свой CSS<textarea id="atCSS">'+esc(c.customCSS||'')+'</textarea></label><p class="note">Предпросмотр применяется к текущему гардеробу; закрытие без сохранения возвращает прежнюю тему.</p><button class="ghost" onclick="atPreview()">Предпросмотр</button><button class="ghost" onclick="atDownloadTemplate()">CSS-шаблон + инструкция для ИИ</button><button class="ghost" onclick="atExportCSS()">Экспорт CSS</button><input type="file" accept=".css,text/css" onchange="this.files[0]?.text().then(t=>$(\'atCSS\').value=t)"><button class="ghost" onclick="$(\'atCSS\').value=\'\';$(\'atLayout\').value=\'classic\';atPreview()">Сброс</button></div>',can()?()=>{try{atScopeCSS($('atCSS').value)}catch(e){toast(e.message);return false}c.layout=$('atLayout').value;c.customCSS=$('atCSS').value;commit();render()}:null);$('atDialog').addEventListener('close',()=>render(),{once:true})}
 function atPreview(){try{const css=$('atCSS').value;atScopeCSS(css);atApplyTheme({customCSS:css});const g=$('main').querySelector('.at-grid');if(g)g.dataset.layout=atLayout($('atLayout').value)}catch(e){toast(e.message)}}
 
+let atNavRestoring=true,atNavY=0,atNavTimer;
+const AT_NAV_KEY='wd_navigation_v1';
+function atSaveNavigation(){if(atNavRestoring)return;try{localStorage.setItem(AT_NAV_KEY,JSON.stringify({V,charId,catId,atKind,atHome,atHomeMemory,atFolder,atTab,atBook,tags:[...atTags],q:F.q,y:window.scrollY||0}))}catch(e){}}
+function atRestoreNavigation(){try{const n=JSON.parse(localStorage.getItem(AT_NAV_KEY)||'null');if(!n)return;atKind=n.atKind==='persona'?'persona':'character';for(const kind of ['character','persona'])if(Object.hasOwn(atGroupLabels(kind),n.atHomeMemory?.[kind]))atHomeMemory[kind]=n.atHomeMemory[kind];atHome=Object.hasOwn(atGroupLabels(atKind),n.atHome)?n.atHome:'all';charId=S.chars.some(c=>c.id===n.charId)?n.charId:null;V=['chars','looks','shelf','cat','fav'].includes(n.V)?n.V:'chars';if(!charId&&!['chars','looks'].includes(V))V='chars';catId=catsOf(charId).some(c=>c.id===n.catId)?n.catId:null;atFolder=catsOf(charId).some(c=>c.id===n.atFolder)?n.atFolder:'';atTab=n.atTab==='books'?'books':'wardrobe';atBook=atBooks().some(b=>b.id===n.atBook)?n.atBook:'';const valid=new Set(atTagCatalog(charId).map(d=>d.id));atTags=new Set((Array.isArray(n.tags)?n.tags:[]).filter(t=>valid.has(t)));F.q=typeof n.q==='string'?n.q:'';$('q').value=F.q;$('qc').hidden=!F.q;atNavY=Math.max(0,Number(n.y)||0)}catch(e){}}
+function atFinishNavigationRestore(){requestAnimationFrame(()=>requestAnimationFrame(()=>{window.scrollTo(0,atNavY);atNavRestoring=false;atSaveNavigation()}))}
+try{history.scrollRestoration='manual'}catch(e){}
+window.addEventListener('scroll',()=>{if(atNavRestoring)return;clearTimeout(atNavTimer);atNavTimer=setTimeout(atSaveNavigation,100)},{passive:true});
+window.addEventListener('pagehide',atSaveNavigation);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')atSaveNavigation()});
 startWardrobe();
 addEventListener('focus',autoPull);
 addEventListener('online',()=>syncOnce('auto'));
