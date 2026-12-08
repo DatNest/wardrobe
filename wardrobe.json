@@ -1090,16 +1090,16 @@
    "img": "images/i1796744363257_1796744642123.jpg"
   },
   {
-   "id": "i1796744422733",
-   "cat": "c_unfiled_ch1794786451938",
-   "desc": "black turtleneck knit top, fitted top, tucked in, dark indigo wide-leg jeans, high-waisted jeans, extra long hem, black double-breasted long coat, structured shoulders, oversized coat, plaid sash tied at the waist, beige plaid fabric panel, cream sneakers, simple silver ring, slim rectangular glasses, cool brown eyeshadow, soft eyeliner",
-   "img": "images/i1796744422733.jpg"
-  },
-  {
    "id": "i1796744718643",
    "cat": "c_unfiled_ch1794786451938",
    "desc": "fitted white ribbed turtleneck, tucked in, high-waisted white wide-leg trousers, soft draping fabric, cropped light blue denim jacket, fluffy white faux-fur collar and cuffs, slightly oversized sleeves, white heeled ankle boots, powder blue shoulder bag with silver bow charm, silver wristwatch, butterfly pendant necklace, pearl bow earrings, sheer white hair ribbon, oversized perfectly round silver-rimmed glasses, decorative pearl glasses chain with powder blue crystal butterflies, tiny butterfly ornament on glasses frame, icy blue shimmer eyeshadow, soft pink lips",
    "img": "images/i1796744718643.jpg"
+  },
+  {
+   "id": "i1796744813509",
+   "cat": "c_unfiled_ch1794786451938",
+   "desc": "fitted black ribbed turtleneck, high-waisted dark indigo wide-leg jeans, extra long hems, oversized black double-breasted wool coat, structured shoulders, beige and brown plaid scarf tied at the waist, asymmetrical hanging fabric panel, cream sneakers, silver stacking rings, small silver hoop earrings, brown leather messenger bag, oversized perfectly round tortoiseshell glasses, decorative antique-gold glasses chain with amber beads and miniature plaid ribbon charms, warm caramel eyeshadow, graphic black eyeliner",
+   "img": "images/i1796744813509.jpg"
   }
  ],
  "looks": [
@@ -1118,7 +1118,8 @@
   "version": 4,
   "deleted": {
    "items:i1796437680501": 1796437760152,
-   "chars:chsaved_1l73yh9_ch1794787391416": 1796445199213
+   "chars:chsaved_1l73yh9_ch1794787391416": 1796445199213,
+   "items:i1796744422733": 1796744820908
   }
  }
 }
