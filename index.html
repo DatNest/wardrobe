@@ -293,6 +293,14 @@ header h1{font-size:25px}header .ic{width:32px;height:32px}.at-home-line{margin-
 .at-home-line .at-global-add:hover,.at-home-line .at-global-add:focus-visible{background:var(--ac2)}
 .ro .at-home-line .at-global-add{display:none!important}
 @media(max-width:680px){.at-home-line{flex-wrap:wrap;gap:4px}.at-home-line>.at-home-tabs{flex:1 0 100%}.at-home-line>.at-icon-row{margin-left:auto;padding-bottom:5px}.at-home-line .at-global-add{width:44px;height:28px}.at-home-line .at-global-add .i{width:16px;height:16px}}
+</style><style>
+/* Global add divider — independent of collection headings */
+.at-add-divider{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:-5px 0 15px}
+.at-add-divider::before,.at-add-divider::after{content:'';height:1px;background:var(--bd);flex:1;max-width:90px}
+.at-add-divider .at-global-add{display:grid;place-items:center;flex:none;width:34px;height:28px;min-width:0;min-height:0;aspect-ratio:auto;padding:0;border:1px dashed var(--ac);border-radius:9px;background:transparent;color:var(--ac);box-shadow:none}
+.at-add-divider .at-global-add .i{width:17px;height:17px}
+.at-add-divider .at-global-add:hover,.at-add-divider .at-global-add:focus-visible{background:var(--ac2)}
+@media(max-width:680px){.at-add-divider{margin:0 0 10px;gap:9px}.at-add-divider::before,.at-add-divider::after{max-width:65px}.at-home-line>.at-home-tabs{flex:1 1 0;min-width:0}.at-home-line>.at-icon-row{margin-left:0;padding-bottom:0}.at-home-line{flex-wrap:nowrap}}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1392,7 +1400,7 @@ function atRenderHome(m){
   for(const c of list){const k=c.collection||'';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(c)}
   const add=can()?'<button class="addc ed at-add-character at-global-add" onclick="openCh()" aria-label="'+(atKind==='persona'?'Добавить персону':'Добавить персонажа')+'" title="'+(atKind==='persona'?'Добавить персону':'Добавить персонажа')+'">'+ICON('plus')+'</button>':'';
   const entries=[...groups];
-  m.innerHTML='<div class="at-home-line">'+filters+'<div class="at-icon-row">'+atIcon('Распределить по разделам','atSortPeople()',ICON('move'),true)+add+'</div></div>'+
+  m.innerHTML='<div class="at-home-line">'+filters+'<div class="at-icon-row">'+atIcon('Распределить по разделам','atSortPeople()',ICON('move'),true)+'</div></div>'+(add?'<div class="at-add-divider ed">'+add+'</div>':'')+
     (entries.length?entries.map(([k,cs])=>'<section class="at-group">'+(k?'<h2>'+esc(k)+'</h2>':'')+'<div class="cgr">'+cs.map(charTile).join('')+'</div></section>').join(''):'<div class="empty">Пока пусто.</div>');
   atDecoratePeople(m);
 }
