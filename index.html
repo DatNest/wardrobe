@@ -301,6 +301,13 @@ header h1{font-size:25px}header .ic{width:32px;height:32px}.at-home-line{margin-
 .at-add-divider .at-global-add .i{width:17px;height:17px}
 .at-add-divider .at-global-add:hover,.at-add-divider .at-global-add:focus-visible{background:var(--ac2)}
 @media(max-width:680px){.at-add-divider{margin:0 0 10px;gap:9px}.at-add-divider::before,.at-add-divider::after{max-width:65px}.at-home-line>.at-home-tabs{flex:1 1 0;min-width:0}.at-home-line>.at-icon-row{margin-left:0;padding-bottom:0}.at-home-line{flex-wrap:nowrap}}
+</style><style>
+/* Outfit tag control mirrors compass; emoji-only tag chips */
+.t .p .at-tag-control{left:7px;right:auto}
+.at-tags .at-tag-chip{display:inline-flex;align-items:center;justify-content:center;flex:none;width:25px;height:24px;padding:0;font-size:14px;line-height:1;border-radius:7px;overflow:visible}
+.at-tags{gap:4px;min-height:0;align-items:center}
+.at-tags.at-tags-empty{display:none}
+@media(max-width:600px){.t .p .at-tag-control{left:5px;right:auto}.at-tags .at-tag-chip{width:24px;height:23px;font-size:13px;padding:0}}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1382,6 +1389,7 @@ const atBooks=()=>Array.isArray(atChar()?.books)?atChar().books:[];
 const atItemTags=i=>Array.isArray(i.tags)?i.tags.filter(t=>typeof t==='string'):[];
 const AT_DEFAULT_TAGS=['Повседневность','Готика','Спорт','Сказочное','Бохо','Романтика','Официальное','Домашнее','Праздничное','Альтернативное','Винтаж','Летнее','Зимнее','Осеннее','Весеннее'];
 const AT_TAG_EMOJI=[[/гот|goth|dark/i,'🦇'],[/повсед|casual|everyday/i,'☕'],[/спорт|sport|athlet/i,'👟'],[/сказ|фент|фэнт|fantas|fairy/i,'🪄'],[/бохо|boho/i,'🌿'],[/роман|romantic/i,'🎀'],[/офиц|делов|formal|business/i,'🕴️'],[/домаш|home|lounge/i,'🧸'],[/празд|вечер|party|evening/i,'🥂'],[/альтер|alt|punk/i,'⛓️'],[/винтаж|retro|vintage/i,'📻'],[/летн|лето|summer/i,'🌻'],[/зим|winter/i,'❄️'],[/осен|autumn|fall/i,'🍂'],[/весен|spring/i,'🌷'],[/лес|forest/i,'🍃'],[/боев|combat/i,'⚔️'],[/пляж|beach/i,'🐚'],[/сон|sleep/i,'🌙'],[/работ|work/i,'💼']];
+function atTagEmoji(t){const text=String(t).trim();const clusters=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(text)].map(x=>x.segment):Array.from(text);const custom=clusters.find(x=>/\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u.test(x));return custom||AT_TAG_EMOJI.find(([r])=>r.test(text))?.[1]||'✦'}
 function atTagLabel(t){if(/^\s*\p{Extended_Pictographic}/u.test(t))return t;return (AT_TAG_EMOJI.find(([r])=>r.test(t))?.[1]||'✦')+' '+t}
 const atTagColor=t=>AT_COLORS[Array.from(t).reduce((a,c)=>a+c.codePointAt(0),0)%AT_COLORS.length];
 const atAttr=s=>esc(s).replace(/'/g,'&#39;');
@@ -1418,16 +1426,15 @@ function atDecorate(m){
     const id=(node.getAttribute('onclick')||'').match(/(?:pick|openItem)\('([^']+)'/)?.[1],i=index.get(id);if(!i)continue;
     const div=document.createElement('div');div.className='at-tags';
     for(const t of atItemTags(i)){
-      const b=document.createElement('button');b.type='button';b.className='at-tag-chip';b.textContent=atTagLabel(t);b.title=t;b.style.background=atTagColor(t);b.style.color='#393039';
+      const b=document.createElement('button');b.type='button';b.className='at-tag-chip';b.textContent=atTagEmoji(t);b.title=t;b.setAttribute('aria-label',t);b.style.background=atTagColor(t);b.style.color='#393039';
       b.onclick=e=>{e.stopPropagation();if(selOn)return;if(V!=='shelf'||atTab==='books'){V='shelf';atFolder='';atTab='wardrobe';atBook=''}atToggleTag(t)};div.append(b)
     }
-    if(can()&&!selOn){const b=document.createElement('button');b.type='button';b.className='at-tag-add ed';b.title='Изменить теги';b.setAttribute('aria-label','Изменить теги');b.textContent='+';b.onclick=e=>{e.stopPropagation();atEditTags(i.id)};div.append(b);
-      const p=node.querySelector('.p');if(p)p.append(atCompass('Распределить наряд',()=>atPlaceOutfit(i.id)))
-    }
-    if(!div.childElementCount){const empty=document.createElement('small');empty.className='at-no-tags';empty.textContent='Без тегов';div.append(empty)}
+    if(can()&&!selOn){const p=node.querySelector('.p');if(p)p.append(atTagControl(i.id),atCompass('Распределить наряд',()=>atPlaceOutfit(i.id)))}
+    if(!div.childElementCount)div.classList.add('at-tags-empty');
     node.append(div)
   }
 }
+function atTagControl(id){const b=atCompass('Изменить теги',()=>atEditTags(id));b.classList.add('at-tag-control');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 4.5h8l9 9a1.8 1.8 0 0 1 0 2.5L16 20.5a1.8 1.8 0 0 1-2.5 0l-10-10z"/><circle cx="8" cy="8.5" r="1.3"/></svg>';return b}
 function atCompass(label,action){const b=document.createElement('button');b.type='button';b.className='at-compass ed';b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.1 5.5-5.5 2.1 2.1-5.5z"/><path d="m12 3 0 1.5m9 7.5h-1.5M12 21v-1.5M3 12h1.5"/></svg>';b.onclick=e=>{e.stopPropagation();action()};return b}
 function atDecoratePeople(m){if(!can())return;const index=new Map(S.chars.map(c=>[c.id,c]));for(const node of m.querySelectorAll('.ch')){const id=(node.getAttribute('onclick')||'').match(/enterChar\('([^']+)'\)/)?.[1];if(index.has(id))node.querySelector('.cv')?.append(atCompass('Распределить персонажа',()=>atPlacePerson(id)))}}
 function atPlacePerson(id){if(!can())return;const c=S.chars.find(x=>x.id===id);if(!c)return;
