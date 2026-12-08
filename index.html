@@ -308,6 +308,15 @@ header h1{font-size:25px}header .ic{width:32px;height:32px}.at-home-line{margin-
 .at-tags{gap:4px;min-height:0;align-items:center}
 .at-tags.at-tags-empty{display:none}
 @media(max-width:600px){.t .p .at-tag-control{left:5px;right:auto}.at-tags .at-tag-chip{width:24px;height:23px;font-size:13px;padding:0}}
+</style><style>
+/* Scrollable controls: native touch scrolling and wheel support. */
+textarea{overflow-y:auto;max-height:45vh;min-width:0}
+#chDesc,#vDesc,#eDesc,#lkDesc,#atCSS{overflow-y:auto;max-height:45vh}
+.at-bar,.rw,.at-segments:not(.at-home-tabs){overflow-x:auto;min-width:0;-webkit-overflow-scrolling:touch}
+.at-bar>*{flex-shrink:0}
+.at-dialog-list,.at-book-choices,.at-tag-picker,.at-folder-menu,.at-appearance-text,dialog,#det,textarea{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.at-dialog-list{max-height:45vh}
+.at-tag-picker{align-content:flex-start}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -562,20 +571,26 @@ function render(){
   }
   if(home)atRenderHome(m);else if(V==='shelf')atRenderShelf(m);else if(V==='cat'||V==='fav')atDecorate(m);
 }
-// Desktop mouse wheel scrolls the horizontal shelf under the pointer.
-// At the left/right edge, vertical page scrolling works normally.
-$('main').addEventListener('wheel',e=>{
-  if(e.ctrlKey||e.metaKey||e.shiftKey||Math.abs(e.deltaX)>1)return;
-  const shelf=e.target.closest('.rw');
-  if(!shelf||!$('main').contains(shelf))return;
-  const max=shelf.scrollWidth-shelf.clientWidth;
-  if(max<=1||Math.abs(e.deltaY)<1)return;
-  const unit=e.deltaMode===1?16:e.deltaMode===2?shelf.clientWidth:1;
-  const next=Math.max(0,Math.min(max,shelf.scrollLeft+e.deltaY*unit));
-  if(Math.abs(next-shelf.scrollLeft)<0.5)return;
-  e.preventDefault();
-  shelf.scrollLeft=next;
+// Wheel routing: use the nearest genuinely scrollable container, including dialogs.
+document.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.metaKey||e.defaultPrevented)return;
+  let node=e.target instanceof Element?e.target:e.target?.parentElement;
+  for(;node&&node!==document.body&&node!==document.documentElement;node=node.parentElement){
+    const css=getComputedStyle(node), canX=/^(auto|scroll|overlay)$/.test(css.overflowX)&&node.scrollWidth>node.clientWidth+1, canY=/^(auto|scroll|overlay)$/.test(css.overflowY)&&node.scrollHeight>node.clientHeight+1;
+    if(!canX&&!canY)continue;
+    const horizontal=canX&&(!canY||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY));
+    const delta=horizontal?(Math.abs(e.deltaX)>0?e.deltaX:e.deltaY):e.deltaY;
+    if(!delta)continue;
+    const unit=e.deltaMode===1?16:e.deltaMode===2?(horizontal?node.clientWidth:node.clientHeight):1;
+    const pos=horizontal?node.scrollLeft:node.scrollTop,max=horizontal?node.scrollWidth-node.clientWidth:node.scrollHeight-node.clientHeight;
+    const next=Math.max(0,Math.min(max,pos+delta*unit));
+    if(Math.abs(next-pos)<0.5)continue;
+    e.preventDefault();
+    if(horizontal)node.scrollLeft=next;else node.scrollTop=next;
+    return;
+  }
 },{passive:false});
+
 
 /* внешности */
 let lkEdit=null;const lkOpen=new Set();
